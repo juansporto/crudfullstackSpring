@@ -2,7 +2,9 @@ package com.exemplo.crudmongo.service;
 
 import com.exemplo.crudmongo.Model.Pessoa;
 import com.exemplo.crudmongo.repository.PessoaRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -30,6 +32,31 @@ public class PessoaService {
      */
     public List<Pessoa> listarTodas() {
         return repository.findAll();
+    }
+
+    /**
+     * Busca pessoas cujo nome contenha o valor fornecido (ignora maiúsculas/minúsculas).
+     */
+    public List<Pessoa> buscarPorNome(String valor) {
+        return repository.findByNomeContainingIgnoreCase(valor);
+    }
+
+    /**
+     * Busca pessoas pela idade exata.
+     */
+    public List<Pessoa> buscarPorIdade(int idade) {
+        return repository.findByIdade(idade);
+    }
+
+    /**
+     * Retorna uma página de pessoas. `pagina` é zero-based.
+     */
+   public Page<Pessoa> buscarPagina(int pagina, int tamanho) {
+        if (pagina <= 0 || tamanho <= 0) {
+            throw new IllegalArgumentException("Parâmetro 'numero' inválido: deve ser >= 1 (1 = primeira página).");
+        }
+        Pageable pageable = PageRequest.of(pagina - 1, tamanho);
+        return repository.findAll(pageable);
     }
 
     /**
